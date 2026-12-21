@@ -2,7 +2,11 @@
 
 Digite um tema e receba um mapa mental interativo com um resumo, gerados pela API do Gemini. Projeto próprio, idealizado e desenvolvido por mim.
 
-Aplicação: https://mapa-mental-ia.vercel.app
+## Projeto descontinuado
+
+A aplicação publicada não está mais em funcionamento. Ela usava o modelo `gemini-2.0-flash`, que o Google desligou em 1º de junho de 2026, e decidi não dar continuidade ao projeto.
+
+O código segue disponível como referência. Nele, a chamada já foi movida para uma função no servidor com um modelo mais novo, mas essa versão não foi publicada nem testada com a API real.
 
 ## Funcionalidades
 
