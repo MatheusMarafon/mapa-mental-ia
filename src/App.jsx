@@ -12,31 +12,9 @@ import 'reactflow/dist/style.css';
 import * as htmlToImage from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import { motion, AnimatePresence } from 'framer-motion';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { Brain, Download, ArrowLeft, Lightbulb, FileText, Lock, Unlock } from 'lucide-react'; 
 
 // --- 1. CONFIGURAÇÕES E FUNÇÕES UTILITÁRIAS ---
-
-const getPrompt = (tema) => {
-  return `Gere um mapa mental sobre o tema "${tema}".
-Sua resposta deve ser **exclusivamente** um objeto JSON válido, sem nenhum texto antes ou depois.
-O JSON deve ter duas chaves principais: "mapa" e "resumo".
-
-1. A chave "mapa" deve conter um objeto JSON com "nodes" e "edges". 
-   - Os "nodes" devem ser um array de objetos. Cada objeto DEVE ter: "id", "position": {"x": number, "y": number}, "data": {"label": string, "descricao": string}.
-   - Os "edges" devem ser um array de objetos conectando os nós.
-
-2. A chave "resumo" deve ser uma string contendo um resumo conciso e geral sobre o tema "${tema}" (máximo 3-4 frases).
-`;
-};
-
-function cleanJsonString(text) {
-  // Remove formatação de código markdown que a IA possa enviar
-  const cleanedText = text
-    .replace(/^```json\s*/, '')
-    .replace(/```$/, '');
-  return cleanedText;
-}
 
 const animationVariants = {
   initial: { opacity: 0, y: 20 },
@@ -112,29 +90,14 @@ function App() {
     setEdges([]); 
     setResumo('');
     
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-    if (!apiKey) {
-      alert("Chave de API do Gemini não encontrada! Verifique o arquivo .env.local");
-      setTelaAtual('HOME');
-      return;
-    }
-
     try {
-      const genAI = new GoogleGenerativeAI(apiKey);
-      const model = genAI.getGenerativeModel({ 
-        model: "gemini-2.0-flash", // Modelo rápido e estável
-        generationConfig: {
-          responseMimeType: "application/json"
-        }
+      const resposta = await fetch('/api/gerar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tema }),
       });
-
-      const prompt = getPrompt(tema);
-      const result = await model.generateContent(prompt);
-      const response = await result.response;
-      let respostaJsonString = response.text();
-      
-      respostaJsonString = cleanJsonString(respostaJsonString);
-      const dadosCompletos = JSON.parse(respostaJsonString);
+      if (!resposta.ok) throw new Error(`Falha na API: ${resposta.status}`);
+      const dadosCompletos = await resposta.json();
       
       // Processa os nós para adicionar o tipo customizado e garantir posição
       const processedNodes = (dadosCompletos.mapa.nodes || []).map((n, index) => ({
@@ -161,8 +124,8 @@ function App() {
       setTelaAtual('RESULT');
 
     } catch (error) {
-      console.error("Erro ao chamar a API do Gemini:", error);
-      alert("Desculpe, ocorreu um erro ao gerar o mapa. Verifique sua chave de API ou tente novamente mais tarde.");
+      console.error("Erro ao gerar o mapa:", error);
+      alert("Desculpe, ocorreu um erro ao gerar o mapa. Tente novamente mais tarde.");
       setTelaAtual('HOME');
     }
   };
@@ -328,6 +291,7 @@ function App() {
                         type="text"
                         placeholder="Digite seu tema aqui... (ex: Guerra Fria, Marketing Digital)"
                         value={tema}
+                        maxLength={120}
                         onChange={(e) => setTema(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && handleGerarMapa()}
                         className="flex-grow p-5 text-lg bg-transparent border-none outline-none placeholder-gray-400 text-gray-800"

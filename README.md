@@ -13,7 +13,7 @@ Aplicação: https://mapa-mental-ia.vercel.app
 
 ## Stack
 
-React, Vite, Tailwind CSS, React Flow, Framer Motion, jsPDF e Google Generative AI (modelo `gemini-2.0-flash`).
+React, Vite, Tailwind CSS, React Flow, Framer Motion, jsPDF e Google Generative AI (modelo `gemini-3.5-flash-lite` por padrão).
 
 ## Como rodar
 
@@ -24,13 +24,15 @@ npm install
 Crie um arquivo `.env.local` com a sua chave do Gemini:
 
 ```
-VITE_GEMINI_API_KEY=sua_chave
+GEMINI_API_KEY=sua_chave
 ```
 
 ```bash
-npm run dev
+npx vercel dev
 ```
 
-## Limitação conhecida
+O `npx vercel dev` é necessário porque `npm run dev` não executa a função de `api/`.
 
-A chamada ao Gemini é feita pelo navegador, então a chave fica visível para quem usa a aplicação. Use apenas uma chave restrita. A solução definitiva é mover a chamada para uma função no servidor.
+## Segurança
+
+A chamada ao Gemini é feita pela função `api/gerar.js`, no servidor, e a chave não vai para o navegador. Na Vercel, configure `GEMINI_API_KEY` nas variáveis de ambiente do projeto. A rota é pública, então vale definir um limite de cota para a chave.
