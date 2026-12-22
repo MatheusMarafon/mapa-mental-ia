@@ -40,3 +40,7 @@ O `npx vercel dev` é necessário porque `npm run dev` não executa a função d
 ## Segurança
 
 A chamada ao Gemini é feita pela função `api/gerar.js`, no servidor, e a chave não vai para o navegador. Na Vercel, configure `GEMINI_API_KEY` nas variáveis de ambiente do projeto. A rota é pública, então vale definir um limite de cota para a chave.
+
+## Autor
+
+Matheus Marafon
